@@ -4,15 +4,19 @@ services:
     tty: true
     stdin_open: true
     environment:
-      DATABASE_URL: postgres://postgres@db:5432/msf?pool=200&timeout=5
+      DATABASE_URL: postgres://postgres@localhost:5432/msf?pool=200&timeout=5
+    volumes:
+      # The image no longer expands DATABASE_URL in its own database.yml
+      - ./database.yml:/usr/src/metasploit-framework/config/database.yml:ro
     depends_on:
       - db
     network_mode: "host"
-    ports:
-      - "4444:4444"
 
   db:
-    image: postgres:10-alpine
+    image: postgres:17-alpine
+    # Host network + trust auth: listen on loopback only
+    command: ["postgres", "-c", "listen_addresses=localhost"]
     environment:
+      POSTGRES_DB: msf
       POSTGRES_HOST_AUTH_METHOD: trust
     network_mode: "host"

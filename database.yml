@@ -1,0 +1,3 @@
+production:
+  adapter: postgresql
+  url: postgres://postgres@localhost:5432/msf?pool=200&timeout=5
